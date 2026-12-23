@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-Hant-TW" data-type="software" data-radius="soft" data-buttons="arrow">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EZCopy 隱私權政策</title>
+<meta name="description" content="EZCopy 讀取什麼、保存什麼——完全離線運作，不上傳任何資料。">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0a0d14">
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@400..700&family=JetBrains+Mono:wght@400..500&family=Noto+Sans+TC:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<style>
+:root {
+  --p-bg: #0a0d14; --p-surface: #131824; --p-ink: #e9edf3; --p-muted: #8891a1;
+  --p-accent: #5ab9fc; --p-accent-ink: #0a0d14; --p-action: #5ab9fc; --p-action-ink: #0a0d14;
+  --p-inv-bg: #e9edf3; --p-inv-surface: #d7dbe1; --p-inv-ink: #0a0d14; --p-inv-muted: #54575f;
+  --p-inv-accent: #0a0d14; --p-inv-accent-ink: #e9edf3; --p-inv-action: #0a0d14; --p-inv-action-ink: #e9edf3;
+  --font-display: "Epilogue", "Noto Sans TC", system-ui, sans-serif;
+  --font-text: "Epilogue", "Noto Sans TC", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 400;
+  --display-tracking: -0.035em;
+  --display-tracking-xl: -0.045em;
+  --ly-scale: 0.97;
+}
+.legal { max-width: 720px; padding-block: var(--s-8); }
+.legal h1 { margin: var(--s-6) 0 var(--s-6); }
+.legal h2 { margin: var(--s-7) 0 var(--s-3); font-size: 22px; }
+.legal p, .legal li { line-height: 1.7; }
+.legal ul { padding-left: 1.2em; list-style: disc; }
+.legal li + li { margin-top: var(--s-2); }
+.legal code { font-family: var(--font-mono); font-size: .92em; }
+</style>
+</head>
+<body>
+<main class="wrap legal" id="top">
+  <p><a class="link" href="index.html">回到 EZCopy</a></p>
+  <h1>隱私權政策</h1>
+  <p>EZCopy 完全在你的電腦本機運作，不連網，也不會把你複製的內容或任何使用資料傳送給開發者或第三方。</p>
+  <h2>程式會讀取什麼</h2>
+  <ul>
+    <li>序列模式開啟時，你用複製快捷鍵複製的文字、圖片、檔案路徑，會暫存在記憶體中的佇列，結束程式即清空。</li>
+    <li>你建立的「套組」是你自己輸入或從佇列存下的文字，存放在你電腦上。</li>
+  </ul>
+  <h2>敏感內容</h2>
+  <ul>
+    <li>密碼管理員會標記它複製的內容，要求剪貼簿工具不要收錄。EZCopy 預設遵守這個標記並略過該內容，可在設定關閉。</li>
+    <li>套組以明文存放，請不要把密碼等機密存進套組。</li>
+  </ul>
+  <h2>程式在你電腦上留下什麼</h2>
+  <p>設定與套組以明文存放在你的電腦上。從 Microsoft Store 安裝時，位於 Windows 分配給本程式的套件資料夾內；如果電腦上原本已有 <code>%APPDATA%\EZCopy\settings.json</code>，則沿用該檔案。</p>
+  <p>序列模式中第一次在某個程式貼上時，EZCopy 會讀取該程式的名稱並詢問是否放行，你的回答連同程式名稱存在同一個設定檔。可在設定裡清除，或關閉詢問。</p>
+  <h2>聯絡</h2>
+  <p><a class="link" href="mailto:yeyuden@gmail.com">yeyuden@gmail.com</a></p>
+</main>
+</body>
+</html>
