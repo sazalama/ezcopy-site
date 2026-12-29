@@ -1,44 +1,40 @@
 <!doctype html>
-<html lang="zh-Hant-TW" data-type="software" data-radius="soft" data-buttons="arrow">
+<html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EZCopy 隱私權政策</title>
-<meta name="description" content="EZCopy 讀取什麼、保存什麼——完全離線運作，不上傳任何資料。">
+<meta name="description" content="EZCopy 讀取什麼、保存什麼。完全離線運作，不上傳任何資料。">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#191919">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#0a0d14">
-<meta name="site-kind" content="software">
-<meta name="page-type" content="software">
+<script>
+  // Before first paint, so a saved choice does not flash the other theme.
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@400..700&family=JetBrains+Mono:wght@400..500&family=Noto+Sans+TC:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/system.css">
-<style>
-:root {
-  --p-bg: #0a0d14; --p-surface: #131824; --p-ink: #e9edf3; --p-muted: #8891a1;
-  --p-accent: #5ab9fc; --p-accent-ink: #0a0d14; --p-action: #5ab9fc; --p-action-ink: #0a0d14;
-  --p-inv-bg: #e9edf3; --p-inv-surface: #d7dbe1; --p-inv-ink: #0a0d14; --p-inv-muted: #54575f;
-  --p-inv-accent: #0a0d14; --p-inv-accent-ink: #e9edf3; --p-inv-action: #0a0d14; --p-inv-action-ink: #e9edf3;
-  --font-display: "Epilogue", "Noto Sans TC", system-ui, sans-serif;
-  --font-text: "Epilogue", "Noto Sans TC", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  --display-weight: 400;
-  --display-tracking: -0.035em;
-  --display-tracking-xl: -0.045em;
-  --ly-scale: 0.97;
-}
-.legal { max-width: 720px; padding-block: var(--s-8); }
-.legal h1 { margin: var(--s-6) 0 var(--s-6); }
-.legal h2 { margin: var(--s-7) 0 var(--s-3); font-size: 22px; }
-.legal p, .legal li { line-height: 1.7; }
-.legal ul { padding-left: 1.2em; list-style: disc; }
-.legal li + li { margin-top: var(--s-2); }
-.legal code { font-family: var(--font-mono); font-size: .92em; }
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..600&family=Noto+Sans+TC:wght@400..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
 </head>
 <body>
-<main class="wrap legal" id="top">
-  <p><a class="link" href="index.html">回到 EZCopy</a></p>
+<a class="skip" href="#main">跳到主要內容</a>
+<header>
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="favicon.svg" alt="" width="28" height="28">EZCopy</a>
+    <nav aria-label="主選單">
+      <a href="index.html#how">運作</a><a href="index.html#features">功能</a><a href="index.html#privacy">隱私</a><a href="index.html#faq">問答</a>
+    </nav>
+    <button class="theme" type="button" aria-label="切換深色或淺色">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
+    </button>
+    <a class="btn btn-primary" href="https://apps.microsoft.com/detail/9NS969RDGHGK">取得 EZCopy</a>
+  </div>
+</header>
+
+<main id="main" class="wrap legal">
+  <a class="back" href="index.html">回到 EZCopy</a>
   <h1>隱私權政策</h1>
   <p>EZCopy 完全在你的電腦本機運作，不連網，也不會把你複製的內容或任何使用資料傳送給開發者或第三方。</p>
   <h2>程式會讀取什麼</h2>
@@ -52,10 +48,20 @@
     <li>套組以明文存放，請不要把密碼等機密存進套組。</li>
   </ul>
   <h2>程式在你電腦上留下什麼</h2>
-  <p>設定與套組以明文存放在你的電腦上。從 Microsoft Store 安裝時，位於 Windows 分配給本程式的套件資料夾內；如果電腦上原本已有 <code>%APPDATA%\EZCopy\settings.json</code>，則沿用該檔案。</p>
-  <p>序列模式中第一次在某個程式貼上時，EZCopy 會讀取該程式的名稱並詢問是否放行，你的回答連同程式名稱存在同一個設定檔。可在設定裡清除，或關閉詢問。</p>
+  <p>設定與套組以明文存放在你的電腦上。直接執行程式時，檔案在 <code>%APPDATA%\EZCopy\settings.json</code>。從 Microsoft Store 安裝時，Windows 會把檔案放在本程式的套件資料夾，解除安裝時一起移除。如果電腦上原本已有前述的設定檔，設定可能會寫在那裡，解除安裝後仍會留下，可以自行刪除。</p>
+  <p>1.0.2 起，設定檔旁會保留上一次存檔的備份（<code>.bak</code>）。設定檔損壞時，EZCopy 會改用備份，並把壞掉的檔案另存為 <code>.broken</code>。這兩個檔案同樣是明文，可能含有套組內容。</p>
+  <p>「第一次在某個程式貼上時先詢問」開啟時（1.0.1 預設開啟，1.0.2 起新安裝預設關閉），EZCopy 會讀取該程式的名稱並詢問是否放行，你的回答連同程式名稱存在同一個設定檔，可在設定裡清除。</p>
   <h2>聯絡</h2>
-  <p><a class="link" href="mailto:yeyuden@gmail.com">yeyuden@gmail.com</a></p>
+  <p><a href="mailto:yeyuden@gmail.com">yeyuden@gmail.com</a></p>
 </main>
+
+<footer>
+  <div class="wrap">
+    <span>&copy; 2026 EZCopy</span>
+    <a href="index.html#how">運作</a><a href="index.html#features">功能</a><a href="index.html#faq">問答</a><a href="privacy.html">隱私權政策</a>
+  </div>
+</footer>
+
+<script src="theme.js"></script>
 </body>
 </html>

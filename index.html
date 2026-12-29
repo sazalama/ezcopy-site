@@ -1,406 +1,189 @@
 <!doctype html>
-<html lang="zh-Hant-TW" data-type="software" data-radius="soft" data-ground="sky" data-buttons="arrow" data-motion>
+<html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EZCopy：Windows 序列剪貼簿，複製多筆、依序貼上</title>
 <meta name="description" content="開啟序列模式後連續複製文字、圖片或檔案，再用 Ctrl+V 一筆一筆貼出。複製的內容不離開你的電腦，完全免費使用。">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://sazalama.github.io/ezcopy-site/">
 <meta property="og:title" content="EZCopy：Windows 序列剪貼簿">
 <meta property="og:description" content="連續複製多筆，依序貼上。支援文字、圖片、檔案。">
-<meta property="og:image" content="share.jpg">
+<meta property="og:image" content="https://sazalama.github.io/ezcopy-site/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#191919">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#0a0d14">
-<!-- <link rel="canonical" href="https://[the client's domain]/"> -->
-<meta name="site-kind" content="software">
-<meta name="page-type" content="software">
+<script>
+  // Before first paint, so a saved choice does not flash the other theme.
+  try { var t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@400..700&family=JetBrains+Mono:wght@400..500&family=Noto+Sans+TC:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/system.css">
-<link rel="stylesheet" href="assets/ui/cards.css">
-<link rel="stylesheet" href="assets/motion/motion.css">
-<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
-<link rel="stylesheet" href="assets/layout/layout.css">
-<link rel="stylesheet" href="assets/icons/icon.css">
-<style>
-:root {
-  --p-bg: #0a0d14; --p-surface: #131824; --p-ink: #e9edf3; --p-muted: #8891a1;
-  --p-accent: #5ab9fc; --p-accent-ink: #0a0d14; --p-action: #5ab9fc; --p-action-ink: #0a0d14;
-  --p-inv-bg: #e9edf3; --p-inv-surface: #d7dbe1; --p-inv-ink: #0a0d14; --p-inv-muted: #54575f;
-  --p-inv-accent: #0a0d14; --p-inv-accent-ink: #e9edf3; --p-inv-action: #0a0d14; --p-inv-action-ink: #e9edf3;
-  --font-display: "Epilogue", "Noto Sans TC", system-ui, sans-serif;
-  --font-text: "Epilogue", "Noto Sans TC", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  --display-weight: 400;
-  --display-tracking: -0.035em;
-  --display-tracking-xl: -0.045em;
-  --ly-scale: 0.97;
-}
-</style>
-<link rel="stylesheet" href="assets/ui/base.css">
-<link rel="stylesheet" href="assets/moments/letters-assemble/moment.css">
-<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
-<script src="assets/backgrounds/backgrounds.js"></script>
-<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
-<link rel="modulepreload" href="assets/moments/moments.js">
-<link rel="modulepreload" href="assets/moments/lib.js">
-<link rel="modulepreload" href="assets/moments/letters-assemble/moment.js">
-<style>
-/* the hero's collage: pieces sized in % of the collage, their text in container units */
-.ly-collage { container-type: inline-size; }
-.ly-collage .ly-piece { border: 1px solid rgb(255 255 255 / .09); box-shadow: 0 22px 48px -22px rgb(0 0 0 / .7); }
-.pc-queue { background: #131824; color: #e9edf3; padding: 3cqw 3cqw 3.4cqw; display: grid; gap: .8cqw; align-content: start; font: 400 max(13px, 2.1cqw)/1.3 var(--font-text); }
-.pc-queue .hd { color: #8891a1; font-size: max(13px, 1.8cqw); padding-bottom: 1cqw; }
-.pc-queue .rw { display: grid; grid-template-columns: 3cqw 3cqw 1fr; gap: .8cqw; padding: 1.3cqw 1.2cqw; border-radius: 1.2cqw; white-space: nowrap; overflow: hidden; }
-.pc-queue .rw.nx { background: #5ab9fc; color: #0a0d14; }
-.pc-toast { background: #e9edf3; color: #0a0d14; padding: 3.4cqw 9cqw 3.4cqw 3.4cqw; display: grid; align-content: start; gap: 1cqw; font: 400 max(13px, 2cqw)/1.35 var(--font-text); }
-.pc-toast strong { font-weight: 500; font-size: max(13px, 2.8cqw); }
-.pc-keys { background: #131824; color: #e9edf3; padding: 3cqw; display: grid; gap: 1.6cqw; font: 400 max(13px, 1.9cqw)/1.3 var(--font-text); }
-.pc-keys b { display: block; font: 500 max(13px, 1.8cqw)/1 var(--font-mono); color: #5ab9fc; margin-bottom: .6cqw; }
-.pc-set { background: #131824; color: #e9edf3; padding: 3cqw; display: grid; gap: 1.2cqw; align-content: start; font: 400 max(13px, 2cqw)/1.3 var(--font-text); }
-.pc-set .hd { color: #8891a1; font-size: max(13px, 1.8cqw); }
-.pc-set .ln { display: flex; justify-content: space-between; gap: 2cqw; padding-top: 1.2cqw; border-top: 1px solid rgb(255 255 255 / .08); }
-.pc-set .ln em { font-style: normal; color: #8891a1; }
-.pc-set .ln.on { color: #5ab9fc; }
-.pc-theme { padding: 3cqw 9cqw 3cqw 3cqw; display: grid; gap: 1.2cqw; align-content: start; font: 400 max(13px, 2cqw)/1.3 var(--font-text); }
-.pc-theme .hd { font-size: max(13px, 1.8cqw); opacity: .75; }
-.pc-theme .nx { padding: 1.2cqw 1.6cqw; border-radius: 1.2cqw; }
-/* app-frame: EZCopy's own panel beside the form it is filling */
-.app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: var(--s-7); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); }
-.app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
-.app > .app__pane + .app__pane { border-left: 1px solid var(--u-line); }
-.app > .app__pane::after { content: ""; position: absolute; inset: auto 0 0 0; height: 64px; background: linear-gradient(transparent, var(--u-bg)); pointer-events: none; }
-.ez-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--u-line); color: var(--u-muted); font-size: 14px; }
-.ez-bar b { color: var(--u-ink); font-weight: 500; }
-.ez-row { display: grid; grid-template-columns: 20px 18px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 14px 20px; border-bottom: 1px solid var(--u-line); color: var(--u-ink); font-size: 16px; }
-.ez-row i { font-style: normal; color: var(--u-accent-text, var(--u-accent)); }
-.ez-row .kind { color: var(--u-muted); font-size: 13px; }
-.ez-row.nx { background: var(--u-accent); color: var(--u-accent-ink); }
-.ez-row.nx i, .ez-row.nx .kind { color: var(--u-accent-ink); }
-.ez-form { padding: 28px 32px; display: grid; gap: 18px; align-content: start; max-width: 520px; }
-.ez-form h4 { margin: 0; font: 500 18px/1.3 var(--font-text); color: var(--u-ink); }
-.ez-field { display: grid; gap: 6px; font-size: 14px; color: var(--u-muted); }
-.ez-field span.v { display: block; padding: 12px 14px; border: 1px solid var(--u-line-2, var(--u-line)); border-radius: 10px; color: var(--u-ink); font-size: 16px; background: var(--u-surface); min-height: 46px; }
-.ez-field.on span.v { border-color: var(--u-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--u-accent) 28%, transparent); }
-.ez-field.on span.v::after { content: ""; display: inline-block; width: 2px; height: 1.1em; background: var(--u-accent); vertical-align: -3px; margin-left: 2px; }
-.ez-pop { position: absolute; right: 28px; bottom: 76px; z-index: 2; background: #e9edf3; color: #0a0d14; border-radius: 12px; padding: 14px 18px; display: grid; gap: 4px; font-size: 14px; box-shadow: 0 18px 40px -18px rgb(0 0 0 / .8); }
-.ez-pop b { font-weight: 500; font-size: 16px; }
-@media (min-width: 1024px) and (max-width: 1279px) { .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
-@media (max-width: 1023px) {
-  .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
-  .app > .app__pane--list { max-height: 252px; }
-  .app > .app__pane--list::after { display: none; }
-  .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); }
-}
-@media (max-width: 639px) { .app.ui { grid-template-rows: minmax(0, 1fr); } .app > .app__pane--list { display: none; } .app > .app__pane + .app__pane { border-top: 0; } .ez-pop { right: 16px; bottom: 64px; } }
-/* feature cards: one small working picture each */
-#modes .panel { --p-h: 300px; }
-.mini { position: absolute; inset: 24px 24px auto 24px; display: grid; gap: 12px; color: var(--u-ink, #e9edf3); font: 400 15px/1.3 var(--font-text); }
-.mini .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.mini .box { background: var(--p-surface); border: 1px solid rgb(255 255 255 / .08); border-radius: 12px; padding: 12px 14px; display: grid; gap: 8px; }
-.mini .box small { color: var(--p-muted); font-size: 13px; }
-.mini .r { display: flex; justify-content: space-between; gap: 8px; padding-top: 8px; border-top: 1px solid rgb(255 255 255 / .08); }
-.mini .r.nx { color: var(--p-accent); }
-.mini .r s { color: var(--p-muted); }
-.mini kbd { font: 500 13px/1 var(--font-mono); color: var(--p-accent); }
-.mini .dots { display: flex; gap: 8px; }
-.mini .dots i { width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgb(255 255 255 / .2); }
-@media (max-width: 639px) { #modes .panel { --p-h: 220px; } .mini { inset: 16px 16px auto 16px; } .mini .r:nth-of-type(n+4) { display: none; } }
-#statement .mo-la__type { font-size: clamp(56px, 14.5vw, 232px); max-width: 6em; }
-@media (min-width: 1024px) and (max-width: 1279px) { #statement .mo-la__type { font-size: 16vw; } }
-@media (min-width: 640px) and (max-width: 1023px) { #statement .mo-la__type { font-size: 24vw; max-width: none; } }
-@media (max-width: 639px) { #statement .mo-la__type { font-size: clamp(48px, 28vw, 120px); } #offline .rows li:nth-child(n+4), #offline .app-lite .ck:nth-of-type(n+3) { display: none; } }
-#offline .app-lite { align-content: start; background: var(--p-bg); border: 1px solid rgb(255 255 255 / .09); border-radius: var(--r-lg); padding: var(--s-6); display: grid; gap: var(--s-4); }
-#offline .app-lite .ck { display: grid; grid-template-columns: 22px 1fr; gap: 12px; align-items: start; font-size: 16px; line-height: 1.4; }
-#offline .app-lite .ck i { width: 20px; height: 20px; border-radius: 6px; background: var(--p-accent); position: relative; }
-#offline .app-lite .ck i::after { content: ""; position: absolute; left: 6px; top: 2px; width: 5px; height: 10px; border: solid var(--p-accent-ink); border-width: 0 2px 2px 0; transform: rotate(45deg); }
-#offline .app-lite .ck.off i { background: transparent; border: 1px solid rgb(255 255 255 / .3); }
-#offline .app-lite .ck.off i::after { display: none; }
-@media (min-width: 640px) { #offline .app-lite { min-height: 560px; } }
-#faq .app-lite { margin-top: var(--s-6); background: var(--p-bg); border: 1px solid rgb(255 255 255 / .09); border-radius: var(--r-lg); padding: var(--s-5); display: grid; gap: var(--s-4); max-width: 420px; }
-#faq .app-lite h4 { margin: 0; font: 500 16px/1.3 var(--font-text); color: var(--p-muted); }
-#faq .ck { display: grid; grid-template-columns: 22px 1fr; gap: 12px; align-items: center; font-size: 16px; }
-#faq .ck i { width: 20px; height: 20px; border-radius: 6px; background: var(--p-accent); }
-#faq .ez-field { color: var(--p-muted); }
-#faq .ez-field .v { background: var(--p-surface); }
-#offline .app-lite h4 { margin: 0; font: 500 16px/1.3 var(--font-text); color: var(--p-muted); }
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..600&family=Noto+Sans+TC:wght@400..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
 </head>
 <body>
-<!-- type: software
-     deal: hero triptych, nav nav-mega, close close-type, footer footer-dark (was footer-statement: its lit ground gave the close button a second look), rhythm surface-pairs, buttons arrow, mark dots, grounds none
-     palette blue-black-cornflower: a near-black ground and sky-blue accent suit a tool that lives in the tray beside the desktop at night
-     type: epilogue + Noto Sans TC for the Chinese text (Epilogue has no CJK glyphs)
-     moments: letters-assemble in #statement -->
-<header class="nav">
-  <div class="wrap nav__bar">
-    <a class="skip-link" href="#top">跳到主要內容</a>
-    <a class="nav__logo" href="#top"><span class="mark" data-mark="dots" aria-hidden="true"></span>EZCopy</a>
-    <nav class="nav__links" aria-label="主選單">
-      <div class="nav__item">
-        <a class="nav__link" href="#modes">功能 <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        <div class="nav__menu">
-          <div class="wrap grid">
-            <div class="menu-col span-3">
-              <p class="t-label">序列貼上</p>
-              <a href="#how">運作方式<span>連續複製，依序貼上</span></a>
-              <a href="#modes">排空與釘選<span>貼出即移除，或留著</span></a>
-            </div>
-            <div class="menu-col span-3">
-              <p class="t-label">自訂</p>
-              <a href="#modes">套組<span>一鍵載入固定清單</span></a>
-              <a href="#modes">快捷鍵與主題<span>按鍵和顏色都能改</span></a>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="nav__item"><a class="nav__link" href="#how">運作</a></div>
-      <div class="nav__item"><a class="nav__link" href="#offline">隱私</a></div>
-      <div class="nav__item"><a class="nav__link" href="#faq">問答</a></div>
+<a class="skip" href="#main">跳到主要內容</a>
+<header>
+  <div class="wrap">
+    <a class="brand" href="#"><img src="favicon.svg" alt="" width="28" height="28">EZCopy</a>
+    <nav aria-label="主選單">
+      <a href="#how">運作</a><a href="#features">功能</a><a href="#privacy">隱私</a><a href="#faq">問答</a>
     </nav>
-    <div class="nav__actions">
-      <a class="btn btn--primary" href="https://apps.microsoft.com/">取得 EZCopy</a>
-    </div>
-    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="選單">
-      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <button class="theme" type="button" aria-label="切換深色或淺色">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
     </button>
+    <a class="btn btn-primary" href="https://apps.microsoft.com/detail/9NS969RDGHGK">取得 EZCopy</a>
   </div>
 </header>
 
-<main id="top">
-  <section class="hero hero--triptych" data-enter aria-labelledby="hero-h">
-    <div class="wrap"><div class="hero-text grid hero__grid">
-      <div class="span-3">
-        <h1 id="hero-h">Windows 序列剪貼簿</h1>
-        <p class="hero__lead">連續複製多筆文字、圖片或檔案，再用 Ctrl+V 一筆一筆貼出。完全免費，不收費。</p>
-      </div>
-      <div class="ly-collage span-6 start-4" role="img" aria-label="EZCopy 的佇列面板、貼上後的提示、設定與套組，以及三種主題">
-        <div class="ly-collage__set is-on">
-          <div class="ly-piece pc-queue" style="left: 4%; top: 6%; width: 62%">
-            <span class="hd">EZCopy · 排空 · 4 筆</span>
-            <div class="rw nx"><span>▶</span><span></span><span>1. 林雅婷</span></div>
-            <div class="rw"><span></span><span></span><span>2. ya-ting@example.com</span></div>
-            <div class="rw"><span></span><span>★</span><span>3. 台北市信義區松仁路</span></div>
-            <div class="rw"><span></span><span></span><span>4. 圖片 1280×720</span></div>
-          </div>
-          <div class="ly-piece pc-keys" style="left: 56%; top: 36%; width: 40%">
-            <div><b>Ctrl+C</b>加入佇列</div>
-            <div><b>Ctrl+V</b>貼出下一筆</div>
-          </div>
-          <div class="ly-piece pc-toast" style="left: 4%; top: 66%; width: 92%; height: 30%">
-            <strong>已貼上</strong>
-            <span>下一筆 2/4：ya-ting@example.com</span>
-          </div>
-        </div>
-        <div class="ly-collage__set" aria-hidden="true">
-          <div class="ly-piece pc-keys" style="left: 4%; top: 6%; width: 62%">
-            <div><b>Ctrl+Alt+Q</b>切換序列模式</div>
-            <div><b>Ctrl+Alt+W</b>排空／不排空</div>
-            <div><b>Ctrl+Alt+P</b>釘選這一筆</div>
-          </div>
-          <div class="ly-piece pc-set" style="left: 36%; top: 52%; width: 60%; height: 44%">
-            <span class="hd">載入套組</span>
-            <div class="ln on"><span>常用地址</span><em>6</em></div>
-            <div class="ln"><span>出貨回覆</span><em>4</em></div>
-          </div>
-        </div>
-        <div class="ly-collage__set" aria-hidden="true">
-          <div class="ly-piece pc-theme" style="left: 4%; top: 6%; width: 60%; height: 38%; background: #121826; color: #dce4f5">
-            <span class="hd">午夜藍</span>
-            <div class="nx" style="background: #5a8cff; color: #0a101e">▶ 1. 林雅婷</div>
-          </div>
-          <div class="ly-piece pc-theme" style="left: 4%; top: 52%; width: 40%; height: 40%; background: #18221c; color: #e0eee2">
-            <span class="hd">森林綠</span>
-            <div class="nx" style="background: #58be78; color: #08180e">▶ 1. 林雅婷</div>
-          </div>
-          <div class="ly-piece pc-theme" style="left: 52%; top: 56%; width: 44%; height: 40%; background: #fff7ed; color: #3c281e">
-            <span class="hd">暖橘</span>
-            <div class="nx" style="background: #e66e28; color: #fff">▶ 1. 林雅婷</div>
-          </div>
-        </div>
-      </div>
-      <div class="span-3 start-10 hero__cta"><a class="btn btn--primary" href="https://apps.microsoft.com/">取得 EZCopy<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a></div>
-    </div></div>
-  </section>
-
-  <section class="section" id="how" aria-labelledby="how-h">
+<main id="main">
+  <section class="hero" aria-labelledby="hero-h">
     <div class="wrap">
-      <div class="grid">
-        <div class="span-5 section-head"><h2 id="how-h">連續複製，再依序貼上。 <span class="muted">面板隨時顯示下一筆。</span></h2></div>
-        <div class="span-6 start-7"><p class="t-lead muted">序列模式下，Ctrl+C 把內容加入佇列，Ctrl+V 貼出最前面的一筆。複製六筆資料，就能一次填完整張表單。</p></div>
+      <h1 id="hero-h">Windows <span>序列剪貼簿</span></h1>
+      <p class="lead">連續複製多筆文字、圖片或檔案，再用 Ctrl+V 一筆一筆貼出。完全免費。</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="https://apps.microsoft.com/detail/9NS969RDGHGK">取得 EZCopy</a>
+        <a class="btn btn-secondary" href="#how">看運作方式</a>
       </div>
-      <div class="ui app fill" role="img" aria-label="EZCopy 的佇列面板在左，右邊的表單已經貼入姓名與 Email，正要貼地址">
-        <div class="app__pane app__pane--list">
-          <div class="ez-bar"><b>EZCopy</b><span>排空 · 先進先出 · 9 筆</span></div>
-          <div class="ez-row nx"><i>▶</i><i></i><span>1. 台北市信義區松仁路</span><span class="kind">文字</span></div>
-          <div class="ez-row"><i></i><i>★</i><span>2. 感謝您的來信，我們已收到</span><span class="kind">文字</span></div>
-          <div class="ez-row"><i></i><i></i><span>3. 訂單截圖</span><span class="kind">圖片</span></div>
-          <div class="ez-row"><i></i><i></i><span>4. 報價單.pdf</span><span class="kind">檔案</span></div>
-          <div class="ez-row"><i></i><i></i><span>5. 倉庫週三出貨，週五到貨</span><span class="kind">文字</span></div>
-          <div class="ez-row"><i></i><i></i><span>6. 退換貨請於七日內提出</span><span class="kind">文字</span></div>
-          <div class="ez-row"><i></i><i></i><span>7. 客服時間週一至週五</span><span class="kind">文字</span></div>
-          <div class="ez-row"><i></i><i></i><span>8. 保固期一年</span><span class="kind">文字</span></div>
-          <div class="ez-row"><i></i><i></i><span>9. 發票隨貨附上</span><span class="kind">文字</span></div>
-        </div>
-        <div class="app__pane">
-          <div class="ez-bar"><b>新增客戶</b><span>瀏覽器表單</span></div>
-          <div class="ez-form">
-            <h4>新增客戶資料</h4>
-            <div class="ez-field"><label>姓名</label><span class="v">林雅婷</span></div>
-            <div class="ez-field"><label>Email</label><span class="v">ya-ting@example.com</span></div>
-            <div class="ez-field on"><label>地址</label><span class="v"></span></div>
-            <div class="ez-field"><label>備註</label><span class="v"></span></div>
+
+      <div class="demo" role="group" aria-label="操作示範">
+        <div class="demo-body">
+          <div class="pane">
+            <h2>EZCopy 佇列 · <span id="count">4</span> 筆</h2>
+            <ol class="queue" id="queue"></ol>
           </div>
-          <div class="ez-pop"><b>已貼上</b><span>下一筆 1/9：台北市信義區松仁路</span></div>
+          <div class="pane">
+            <h2>新增客戶資料</h2>
+            <div class="fields" id="fields">
+              <div class="field"><span>姓名</span><output></output></div>
+              <div class="field"><span>Email</span><output></output></div>
+              <div class="field"><span>地址</span><output></output></div>
+              <div class="field"><span>備註</span><output></output></div>
+            </div>
+          </div>
+        </div>
+        <div class="demo-bar">
+          <button class="btn btn-secondary" type="button" id="paste">貼上下一筆</button>
+          <p id="status" role="status">已經複製了 4 筆，按一下就貼出一筆。</p>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="section g2" id="modes" aria-labelledby="modes-h">
+  <section id="how" class="alt" aria-labelledby="how-h">
     <div class="wrap">
-      <div class="group">
-        <div class="section-head">
-          <h2 id="modes-h">排空、釘選、套組。 <span class="muted">想怎麼貼都能設定。</span></h2>
-        </div>
-        <div class="grid">
-          <article class="card card--row card--open span-6">
-            <h3>貼出就移除，或留著重貼</h3>
-            <p>排空模式貼完即移除；不排空模式留著，貼到最後一筆會繞回第一筆。</p>
-            <div class="panel"><div class="stage stage--fade-b"><div class="mini">
-              <div class="two">
-                <div class="box"><small>排空：貼一次後</small><div class="r"><span>2. 地址</span></div><div class="r"><span>3. 電話</span></div><div class="r"><span>4. 備註</span></div></div>
-                <div class="box"><small>不排空：貼一次後</small><div class="r"><s>1. 姓名</s></div><div class="r nx"><span>▶ 2. 地址</span></div><div class="r"><span>3. 電話</span></div></div>
-              </div>
-            </div></div></div>
-          </article>
-          <article class="card card--row card--open span-6">
-            <h3>釘選每次都要貼的一筆</h3>
-            <p>釘選的內容不會被貼走，也不會被清空，適合固定的簽名或地址。</p>
-            <div class="panel"><div class="stage stage--fade-b"><div class="mini">
-              <div class="box"><small>佇列 · 3 筆</small>
-                <div class="r"><span>1. 林雅婷</span></div>
-                <div class="r nx"><span>▶ ★ 2. 此致 敬禮，EZCopy 團隊</span></div>
-                <div class="r"><span>3. 訂單 A-1042</span></div>
-              </div>
-            </div></div></div>
-          </article>
-        </div>
-      </div>
-      <div class="grid">
-        <article class="card card--row card--open span-6">
+      <h2 id="how-h">連續複製，再依序貼上</h2>
+      <p class="lead">複製 6 筆資料，就能一次填完整張表單，不必在兩個視窗之間來回切換。</p>
+      <ol class="steps">
+        <li><kbd>Ctrl+Alt+Q</kbd><h3>開啟序列模式</h3><p>也可以在系統匣圖示上按兩下。再按一次就關閉，回到 Windows 原本的行為。</p></li>
+        <li><kbd>Ctrl+C</kbd><h3>把內容加入佇列</h3><p>照平常的方式複製，每按一次就多一筆。</p></li>
+        <li><kbd>Ctrl+V</kbd><h3>貼出下一筆</h3><p>到要貼的地方一直按，就會照複製的順序貼出。</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="features" aria-labelledby="features-h">
+    <div class="wrap">
+      <h2 id="features-h">想怎麼貼都能設定</h2>
+      <div class="cards">
+        <article class="card" style="background:var(--peach)">
+          <h3>貼出就移除，或留著重貼</h3>
+          <p>排空模式貼完即移除；不排空模式留著，貼到最後一筆會繞回第一筆。</p>
+          <div class="mini"><div><s>1. 姓名</s></div><div class="on">2. 地址</div><div>3. 電話</div></div>
+        </article>
+        <article class="card" style="background:var(--mint)">
+          <h3>釘選每次都要貼的一筆</h3>
+          <p>釘選的內容不會被貼走，也不會被清空，適合固定的簽名或地址。</p>
+          <div class="mini"><div>1. 林雅婷</div><div class="on">★ 2. 此致 敬禮，EZCopy 團隊</div><div>3. 訂單 A-1042</div></div>
+        </article>
+        <article class="card" style="background:var(--lavender)">
           <h3>載入事先寫好的套組</h3>
           <p>把常用清單存成套組，從系統匣或快捷鍵一次換上，每一筆可以多行。</p>
-          <div class="panel"><div class="stage stage--fade-b"><div class="mini">
-            <div class="box"><small>載入套組</small>
-              <div class="r nx"><span>常用地址</span><span>6 筆</span></div>
-              <div class="r"><span>出貨回覆</span><span>4 筆</span></div>
-              <div class="r"><span>客服範本</span><span>9 筆</span></div>
-            </div>
-          </div></div></div>
+          <div class="mini"><div>常用地址<em>6 筆</em></div><div>出貨回覆<em>4 筆</em></div><div>客服範本<em>9 筆</em></div></div>
         </article>
-        <article class="card card--row card--open span-6">
+        <article class="card" style="background:var(--sky)">
           <h3>自訂快捷鍵和主題</h3>
-          <p>切換、移動、清空都能改鍵；內建 7 種主題，也能逐項調色。</p>
-          <div class="panel"><div class="stage stage--fade-b"><div class="mini">
-            <div class="box"><small>快捷鍵</small>
-              <div class="r"><span>切換序列模式</span><kbd>Ctrl+Alt+Q</kbd></div>
-              <div class="r"><span>釘選這一筆</span><kbd>Ctrl+Alt+P</kbd></div>
-            </div>
-            <div class="dots" aria-hidden="true"><i style="background:#121826"></i><i style="background:#18221c"></i><i style="background:#fff7ed"></i><i style="background:#000"></i><i style="background:#5ab9fc"></i></div>
-          </div></div></div>
+          <p>切換、移動、清空都能改鍵；內建深色、淺色等 6 種主題，也能逐項調色。</p>
+          <div class="mini"><div>切換序列模式<kbd>Ctrl+Alt+Q</kbd></div><div>釘選這一筆<kbd>Ctrl+Alt+P</kbd></div><div>清空佇列<kbd>Ctrl+Alt+X</kbd></div></div>
         </article>
       </div>
     </div>
   </section>
 
-  <section class="section" id="statement" data-moment="letters-assemble" aria-labelledby="statement-h">
+  <section id="privacy" class="alt" aria-labelledby="privacy-h">
     <div class="wrap">
-      <h2 id="statement-h" class="mo-la__type">複製多筆，依序貼上</h2>
-      <p class="mo-la__sub">序列模式只在你開啟時接手 Ctrl+C 和 Ctrl+V，關掉就回到 Windows 原本的行為。複製與貼上的按鍵也可以改成別組。</p>
+      <h2 id="privacy-h">內容留在你的電腦</h2>
+      <dl class="privacy">
+        <div><dt>不上傳內容</dt><dd>複製的內容只留在這台電腦的記憶體裡，EZCopy 不會把它送出去。</dd></div>
+        <div><dt>略過敏感內容</dt><dd>密碼管理員標記的複製，預設不會進入佇列。</dd></div>
+        <div><dt>套組存在本機</dt><dd>套組和設定放在你的使用者資料夾，沒有帳號，也沒有雲端。</dd></div>
+        <div><dt>完全免費</dt><dd>沒有試用期限，沒有內購，更新由 Microsoft Store 自動推送。</dd></div>
+      </dl>
     </div>
   </section>
 
-  <section class="section ground-surface" id="offline" aria-labelledby="offline-h">
-    <div class="wrap">
-      <div class="section-head"><h2 id="offline-h">內容留在你的電腦。 <span class="muted">我們不蒐集。</span></h2></div>
-      <div class="grid grid--top fill">
-        <ul class="rows span-6">
-          <li><span class="rows__name">不上傳內容</span><p>複製的內容只留在這台電腦的記憶體裡，EZCopy 不會把它送出去。</p></li>
-          <li><span class="rows__name">略過敏感內容</span><p>密碼管理員標記的複製，預設不會進入佇列。</p></li>
-          <li><span class="rows__name">套組存在本機</span><p>套組和設定放在你的使用者資料夾，沒有帳號，也沒有雲端。</p></li>
-          <li><span class="rows__name">完全免費，由 Store 自動更新</span><p>所有功能免費使用，沒有試用期限、沒有內購，更新由 Microsoft Store 自動推送。</p></li>
-        </ul>
-        <div class="span-6 start-7">
-          <div class="app-lite" role="img" aria-label="EZCopy 的設定：略過密碼管理員標記的敏感內容已勾選，自動連線更新未提供">
-            <h4>設定 · 隱私</h4>
-            <div class="ck"><i></i><span>略過密碼管理員標記的敏感內容</span></div>
-            <div class="ck"><i></i><span>略過與上一筆相同的複製</span></div>
-            <div class="ck"><i></i><span>序列模式關閉時，Ctrl+C 與 Ctrl+V 照 Windows 原樣運作</span></div>
-            <div class="ck off"><i></i><span>開機自動啟動</span></div>
-          </div>
-        </div>
-      </div>
+  <section id="faq" aria-labelledby="faq-h">
+    <div class="wrap faq">
+      <h2 id="faq-h">常見問題</h2>
+      <details><summary>支援哪些內容？</summary><p>文字、圖片和檔案。套組只能存文字。</p></details>
+      <details><summary>為什麼有些視窗沒反應？</summary><p>以系統管理員身分執行的視窗，一般權限的 EZCopy 攔不到按鍵，Ctrl+C 和 Ctrl+V 照原樣運作。</p></details>
+      <details><summary>要怎麼安裝和更新？</summary><p>從 Microsoft Store 免費取得，更新由 Store 自動推送，不需要輸入授權碼。</p></details>
+      <details><summary>需要另外安裝 .NET 嗎？</summary><p>不用，套件已內含執行環境。</p></details>
+      <p style="margin-top:24px">沒有找到答案？<a href="mailto:yeyuden@gmail.com">寄信給我們</a></p>
     </div>
   </section>
 
-  <section class="section ground-surface" id="faq" aria-labelledby="faq-h">
+  <section class="alt cta" aria-labelledby="cta-h">
     <div class="wrap">
-      <div class="grid grid--top">
-        <div class="span-5 stack-4">
-          <h2 id="faq-h">常見問題</h2>
-          <p class="t-lead muted">沒有找到答案，寄信詢問。</p>
-          <a class="link" href="mailto:yeyuden@gmail.com">寄信給我們</a>
-          <div class="app-lite" role="img" aria-label="EZCopy 的系統匣選單：完全免費，沒有授權限制">
-            <h4>系統匣選單</h4>
-            <div class="ck"><i></i><span>全功能免費使用，無試用期限</span></div>
-            <div class="ck"><i></i><span>由 Microsoft Store 自動更新</span></div>
-          </div>
-        </div>
-        <div class="faq span-6 start-7">
-          <div class="faq__item"><h3>需要付費或試用嗎？</h3><p>不用。EZCopy 完全免費、全功能開放，沒有使用期限。</p></div>
-          <div class="faq__item"><h3>要怎麼安裝和更新？</h3><p>從 Microsoft Store 免費取得，更新由 Store 自動推送，不需要輸入授權碼。</p></div>
-          <div class="faq__item"><h3>支援哪些內容？</h3><p>文字、圖片和檔案。套組只能存文字。一次複製同時有文字和圖片時，只記文字。</p></div>
-          <div class="faq__item"><h3>為什麼有些視窗沒反應？</h3><p>以系統管理員身分執行的視窗，一般權限的 EZCopy 攔不到按鍵，Ctrl+C 和 Ctrl+V 照原樣運作。</p></div>
-          <div class="faq__item"><h3>要怎麼開關序列模式？</h3><p>按 Ctrl+Alt+Q，或在系統匣圖示上按兩下，也可以從系統匣選單切換。</p></div>
-          <div class="faq__item"><h3>需要另外安裝 .NET 嗎？</h3><p>不用，套件已內含執行環境。</p></div>
-        </div>
-      </div>
+      <h2 id="cta-h">免費取得 EZCopy</h2>
+      <p class="lead">全功能免費使用，內容留在你的電腦。</p>
+      <a class="btn btn-primary" href="https://apps.microsoft.com/detail/9NS969RDGHGK">取得 EZCopy</a>
     </div>
   </section>
 </main>
 
-<footer class="footer closing footer--dark ground-inverse" id="contact" aria-labelledby="close-h">
+<footer>
   <div class="wrap">
-    <div class="closing__cta close--type">
-      <div class="section-head">
-        <h2 id="close-h">免費取得 EZCopy</h2>
-        <p>全功能免費使用，內容留在你的電腦。</p>
-      </div>
-      <a class="btn btn--primary btn--xl btn--wide" href="https://apps.microsoft.com/">取得 EZCopy<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
-    </div>
-    <div class="closing__links">
-      <div class="grid">
-        <div class="span-6 stack-4">
-          <a class="nav__logo" href="#top"><span class="mark" data-mark="dots" aria-hidden="true"></span>EZCopy</a>
-          <p class="footer__lede">Windows 序列剪貼簿：複製多筆，依序貼上。</p>
-        </div>
-        <div class="span-3 start-7 footer__col"><h3>產品</h3><ul><li><a href="#how">運作方式</a></li><li><a href="#modes">功能</a></li></ul></div>
-        <div class="span-3 footer__col"><h3>說明</h3><ul><li><a href="#offline">隱私</a></li><li><a href="#faq">常見問題</a></li><li><a href="privacy.html">隱私權政策</a></li></ul></div>
-      </div>
-      <div class="footer__legal">
-        <span>&copy; 2026 EZCopy</span>
-        <div class="socials"></div>
-      </div>
-    </div>
+    <span>&copy; 2026 EZCopy</span>
+    <a href="#how">運作</a><a href="#features">功能</a><a href="#faq">問答</a><a href="privacy.html">隱私權政策</a>
   </div>
 </footer>
 
-<script type="module" src="assets/system.js"></script>
-<script type="module" src="assets/motion/motion.js"></script>
-<script type="module" src="assets/layout/layout.js"></script>
-<script type="module" src="assets/diagrams/mount.js"></script>
+<script src="theme.js"></script>
+<script>
+const items = ['林雅婷', 'ya-ting@example.com', '台北市信義區松仁路', '週三下午可收件'];
+const fields = [...document.querySelectorAll('.field')];
+const queue = document.getElementById('queue'), paste = document.getElementById('paste'), status = document.getElementById('status');
+let pasted = 0;
+
+function show() {
+  const left = items.slice(pasted);
+  document.getElementById('count').textContent = left.length;
+  queue.replaceChildren(...(left.length ? left : ['佇列是空的']).map((text, i) => {
+    const li = document.createElement('li'), span = document.createElement('span');
+    span.textContent = left.length ? `${i + 1}. ${text}` : text;
+    li.append(span);
+    if (!left.length) li.className = 'empty';
+    return li;
+  }));
+  fields.forEach((f, i) => {
+    f.classList.toggle('next', i === pasted);
+    f.querySelector('output').textContent = i < pasted ? items[i] : '';
+  });
+  paste.textContent = left.length ? '貼上下一筆' : '再試一次';
+}
+
+paste.addEventListener('click', () => {
+  pasted = pasted === items.length ? 0 : pasted + 1;
+  show();
+  status.textContent = pasted === 0 ? '已經複製了 4 筆，按一下就貼出一筆。'
+    : pasted === items.length ? '4 筆都貼完了，沒有切換過視窗。'
+    : `已貼上。下一筆：${items[pasted]}`;
+});
+show();
+</script>
 </body>
 </html>
